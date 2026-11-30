@@ -360,6 +360,9 @@ const RegistrationPage = (props) => {
                 setFieldErrors={setErrors}
                 setFormFields={setConfigurableFormFields}
                 fieldDescriptions={fieldDescriptions}
+                // KKU: Country is optional on the server (REGISTRATION_EXTRA_FIELDS), so it comes in
+                // optionalFields, not fieldDescriptions; it is still shown here and may be left empty
+                showOptionalCountry={!!(optionalFields && optionalFields.fields && optionalFields.fields.country)}
               />
               <div className="kku-btn-group">
                 <button type="button" className="kku-back-btn" onClick={() => setStep(1)}>

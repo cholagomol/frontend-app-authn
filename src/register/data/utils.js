@@ -84,10 +84,12 @@ export const isFormValid = (
   });
 
   // Don't validate when country field is optional or hidden and not present on registration form
-  if (configurableFormFields?.country && !configurableFormFields.country?.displayValue) {
+  // (KKU: an optional country shown on the form may stay empty; a typed one must still be a real country)
+  const countryRequired = Object.keys(fieldDescriptions || {}).includes('country');
+  if (configurableFormFields?.country && !configurableFormFields.country?.displayValue && countryRequired) {
     fieldErrors.country = formatMessage(messages['empty.country.field.error']);
     isValid = false;
-  } else if (configurableFormFields?.country && !configurableFormFields.country?.countryCode) {
+  } else if (configurableFormFields?.country?.displayValue && !configurableFormFields.country?.countryCode) {
     fieldErrors.country = formatMessage(messages['invalid.country.field.error']);
     isValid = false;
   }
@@ -123,7 +125,10 @@ export const prepareRegistrationPayload = (
   let payload = { ...initPayload };
   Object.keys(configurableFormFields).forEach((fieldName) => {
     if (fieldName === 'country') {
-      payload[fieldName] = configurableFormFields[fieldName].countryCode;
+      // KKU: nothing is sent for an optional country left empty
+      if (configurableFormFields[fieldName]?.countryCode) {
+        payload[fieldName] = configurableFormFields[fieldName].countryCode;
+      }
     } else {
       payload[fieldName] = configurableFormFields[fieldName];
     }

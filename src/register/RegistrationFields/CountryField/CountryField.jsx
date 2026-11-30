@@ -27,6 +27,7 @@ const CountryField = (props) => {
     onChangeHandler,
     handleErrorChange,
     onFocusHandler,
+    isRequired,
   } = props;
   const { formatMessage } = useIntl();
 
@@ -72,6 +73,12 @@ const CountryField = (props) => {
     }
 
     const { value } = event.target;
+
+    // KKU: an optional country left empty is fine
+    if (!isRequired && !value.trim()) {
+      handleErrorChange('country', '');
+      return;
+    }
 
     const { error } = validateCountryField(
       value.trim(), countryList, formatMessage(messages['empty.country.field.error']), formatMessage(messages['invalid.country.field.error']),
@@ -140,6 +147,7 @@ CountryField.propTypes = {
     }),
   ).isRequired,
   errorMessage: PropTypes.string,
+  isRequired: PropTypes.bool,
   onChangeHandler: PropTypes.func.isRequired,
   handleErrorChange: PropTypes.func.isRequired,
   onFocusHandler: PropTypes.func.isRequired,
@@ -151,6 +159,7 @@ CountryField.propTypes = {
 
 CountryField.defaultProps = {
   errorMessage: null,
+  isRequired: true,
   selectedCountry: {
     value: '',
   },

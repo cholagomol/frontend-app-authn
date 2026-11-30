@@ -31,6 +31,7 @@ const ConfigurableRegistrationForm = (props) => {
     setFieldErrors,
     setFormFields,
     autoSubmitRegistrationForm,
+    showOptionalCountry,
   } = props;
 
   /** The reason for adding the entry 'United States' is that Chrome browser aut-fill the form with the 'Unites
@@ -161,10 +162,11 @@ const ConfigurableRegistrationForm = (props) => {
     });
   }
 
-  if (flags.showConfigurableEdxFields || showCountryField) {
+  if (flags.showConfigurableEdxFields || showCountryField || showOptionalCountry) {
     formFieldDescriptions.push(
       <span key="country">
         <CountryField
+          isRequired={flags.showConfigurableEdxFields || showCountryField}
           countryList={countryList}
           selectedCountry={formFields.country}
           errorMessage={fieldErrors.country || ''}
@@ -217,6 +219,7 @@ const ConfigurableRegistrationForm = (props) => {
 ConfigurableRegistrationForm.propTypes = {
   email: PropTypes.string.isRequired,
   fieldDescriptions: PropTypes.shape({}),
+  showOptionalCountry: PropTypes.bool,
   fieldErrors: PropTypes.shape({
     country: PropTypes.string,
   }).isRequired,
@@ -235,6 +238,7 @@ ConfigurableRegistrationForm.propTypes = {
 
 ConfigurableRegistrationForm.defaultProps = {
   fieldDescriptions: {},
+  showOptionalCountry: false,
   autoSubmitRegistrationForm: false,
 };
 
