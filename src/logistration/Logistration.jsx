@@ -5,7 +5,7 @@ import { sendPageEvent, sendTrackEvent } from '@edx/frontend-platform/analytics'
 import { getAuthService } from '@edx/frontend-platform/auth';
 import { useIntl } from '@edx/frontend-platform/i18n';
 import PropTypes from 'prop-types';
-import { Navigate, useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 import BaseContainer from '../base-container';
 import { ThirdPartyAuthProvider, useThirdPartyAuthContext } from '../common-components/components/ThirdPartyAuthContext';
@@ -35,7 +35,6 @@ const LogistrationPageInner = (props) => {
 
   const { formatMessage } = useIntl();
   const [institutionLogin, setInstitutionLogin] = useState(false);
-  const [key, setKey] = useState('');
   const navigate = useNavigate();
   const disablePublicAccountCreation = getConfig().ALLOW_PUBLIC_ACCOUNT_CREATION === false;
   const hideRegistrationLink = getConfig().SHOW_REGISTRATION_LINKS === false;
@@ -70,7 +69,9 @@ const LogistrationPageInner = (props) => {
     }
     sendTrackEvent(`edx.bi.${tabKey.replace('/', '')}_form.toggled`, { category: 'user-engagement' });
     clearThirdPartyAuthErrorMessage();
-    setKey(tabKey);
+    // KKU: navigate once. A <Navigate> kept on the page sent every later move back to this tab, so the
+    // "Sign In" / "Sign Up" links under the forms did nothing after a tab had been clicked.
+    navigate(updatePathWithQueryParams(tabKey), { replace: true });
   };
 
   const isValidTpaHint = () => {
@@ -111,10 +112,6 @@ const LogistrationPageInner = (props) => {
                 {formatMessage(messages['logistration.sign.in'])}
               </button>
             </div>
-          )}
-
-          {key && (
-            <Navigate to={updatePathWithQueryParams(key)} replace />
           )}
 
           {/* Form Content */}

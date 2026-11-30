@@ -6,15 +6,11 @@ import {
   Form,
   Icon,
   Spinner,
-  StatefulButton,
-  Tab,
-  Tabs,
 } from '@openedx/paragon';
 import { ChevronLeft } from '@openedx/paragon/icons';
 import { Helmet } from 'react-helmet';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 
-import BaseContainer from '../base-container';
 import { validatePassword } from './data/api';
 import { useResetPassword, useValidateToken } from './data/apiHook';
 import {
@@ -170,13 +166,6 @@ const ResetPasswordPageInner = () => {
     }
   };
 
-  const tabTitle = (
-    <div className="d-inline-flex flex-wrap align-items-center">
-      <Icon src={ChevronLeft} />
-      <span className="ml-2">{formatMessage(messages['sign.in'])}</span>
-    </div>
-  );
-
   if (status === TOKEN_STATE.PENDING) {
     return <Spinner animation="border" variant="primary" className="spinner--position-centered" />;
   }
@@ -187,23 +176,34 @@ const ResetPasswordPageInner = () => {
     navigate(updatePathWithQueryParams(LOGIN_PAGE), { state: { showResetPasswordSuccessBanner: true } });
   }
 
+  // KKU: the same collage card as Sign in, Register and Reset password (ForgotPasswordPage)
   return (
-    <BaseContainer>
-      <div>
-        <Helmet>
-          <title>
-            {formatMessage(messages['reset.password.page.title'], { siteName: getConfig().SITE_NAME })}
-          </title>
-        </Helmet>
-        <Tabs activeKey="" id="controlled-tab" onSelect={(key) => navigate(updatePathWithQueryParams(key))}>
-          <Tab title={tabTitle} eventKey={LOGIN_PAGE} />
-        </Tabs>
-        <div id="main-content" className="main-content">
-          <div className="mw-xs">
+    <div className="kku-auth-wrapper">
+      <Helmet>
+        <title>
+          {formatMessage(messages['reset.password.page.title'], { siteName: getConfig().SITE_NAME })}
+        </title>
+      </Helmet>
+
+      <div className="kku-auth-card">
+        <div className="kku-left-panel">
+          <div className="kku-overlay">
+            <div className="overlay-text-top">Learning with Us</div>
+            <div className="overlay-text-bottom">KKU Academy</div>
+          </div>
+        </div>
+
+        <div className="kku-right-panel">
+          <Link to={updatePathWithQueryParams(LOGIN_PAGE)} className="kku-back-link">
+            <Icon src={ChevronLeft} />
+            <span>{formatMessage(messages['sign.in'])}</span>
+          </Link>
+
+          <div id="main-content">
             <ResetPasswordFailure errorCode={errorCode} errorMsg={errorMsg} />
-            <h4>{formatMessage(messages['reset.password'])}</h4>
-            <p className="mb-4">{formatMessage(messages['reset.password.page.instructions'])}</p>
-            <Form id="set-reset-password-form" name="set-reset-password-form">
+            <h2 className="kku-title">{formatMessage(messages['reset.password'])}</h2>
+            <p className="kku-subtitle">{formatMessage(messages['reset.password.page.instructions'])}</p>
+            <Form id="set-reset-password-form" name="set-reset-password-form" onSubmit={handleSubmit}>
               <PasswordField
                 name="newPassword"
                 value={newPassword}
@@ -222,25 +222,20 @@ const ResetPasswordPageInner = () => {
                 showRequirements={false}
                 floatingLabel={formatMessage(messages['confirm.password.label'])}
               />
-              <StatefulButton
+              <button
                 id="submit-new-password"
                 name="submit-new-password"
                 type="submit"
-                variant="brand"
-                className="reset-password--button"
-                state={isResetting ? 'pending' : 'default'}
-                labels={{
-                  default: formatMessage(messages['reset.password']),
-                  pending: '',
-                }}
-                onClick={e => handleSubmit(e)}
-                onMouseDown={(e) => e.preventDefault()}
-              />
+                className="kku-gradient-btn"
+                disabled={isResetting}
+              >
+                {isResetting ? <Spinner animation="border" size="sm" /> : formatMessage(messages['reset.password'])}
+              </button>
             </Form>
           </div>
         </div>
       </div>
-    </BaseContainer>
+    </div>
   );
 };
 
